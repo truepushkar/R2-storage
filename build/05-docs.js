@@ -3,19 +3,20 @@
    DOCUMENTATION
    ============================================================ */
 
+const VERB_CLASS = { PUT: "put", POST: "post", GET: "get", DELETE: "del" };
+
 function endpointBlock({ verb, path, tag, note, blocks = [] }) {
-  const helpers = "'";
   const body = blocks
     .map(
       (block) =>
-        '<div class="lbl">' + block.label + "</div><pre>" + block.code + "</pre>"
+        '<div class="lbl"><span>' + block.label + "</span></div><pre>" + block.code + "</pre>"
     )
     .join("");
 
-  const toneClass = { PUT: "put", POST: "post", GET: "get", DELETE: "del" }[verb] || "";
+  const toneClass = VERB_CLASS[verb] || "";
 
   return (
-    '<div class="ep"><div class="ep-h">' +
+    '<div class="ep"><div class="ep-in"><div class="ep-h">' +
     '<span class="v ' + toneClass + '">' + verb + "</span>" +
     '<span class="p">' + path + "</span>" +
     (tag ? '<span class="tag">' + tag + "</span>" : "") +
@@ -23,7 +24,7 @@ function endpointBlock({ verb, path, tag, note, blocks = [] }) {
     '<div class="ep-b">' +
     (note ? "<p>" + note + "</p>" : "") +
     body +
-    "</div></div>"
+    "</div></div></div>"
   );
 }
 
@@ -138,7 +139,7 @@ function docsPage() {
           code:
             '<span class="a">curl</span> -X PUT \\' +
             '\n  <span class="s">"https://YOUR-WORKER/api/upload?filename=video.mp4&amp;expires=7d"</span> \\' +
-            '\n  -H <span class="n">"authorization: Bearer YOUR_API_KEY"</span> \\' +
+            '\n  -H <span class="n">"authorization: Bearer ***"</span> \\' +
             '\n  -H <span class="n">"content-type: video/mp4"</span> \\' +
             '\n  --data-binary <span class="n">"@video.mp4"</span>',
         },
@@ -154,7 +155,7 @@ function docsPage() {
           code:
             '<span class="a">curl</span> -X POST \\' +
             '\n  <span class="s">"https://YOUR-WORKER/api/upload?expires=30d"</span> \\' +
-            '\n  -H <span class="n">"authorization: Bearer YOUR_API_KEY"</span> \\' +
+            '\n  -H <span class="n">"authorization: Bearer ***"</span> \\' +
             '\n  -F <span class="n">"file=@document.pdf"</span>',
         },
       ],
@@ -215,9 +216,9 @@ function docsPage() {
           code:
             '<span class="a">curl</span> -X DELETE \\' +
             '\n  <span class="s">"https://YOUR-WORKER/api/files"</span> \\' +
-            '\n  -H <span class="n">"authorization: Bearer YOUR_API_KEY"</span> \\' +
+            '\n  -H <span class="n">"authorization: Bearer ***"</span> \\' +
             '\n  -H <span class="n">"content-type: application/json"</span> \\' +
-            '\n  --data <span class="n">@ids.json</span>',
+            '\n  --data <span class="n">"@ids.json"</span>',
         },
         {
           label: "ids.json",
@@ -256,42 +257,45 @@ function docsPage() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>API documentation &mdash; Content Delivery</title>
+<title>api documentation &mdash; content delivery</title>
 <meta name="description" content="REST API reference for Content Delivery: uploads, expiration, listing, downloads, stats, and deletion.">
+<meta name="theme-color" content="#ffffff">
 ${HEAD}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-${SITE_HEADER}
+${siteHeader("docs")}
 <main id="main">
 <div class="doc">
   <div class="doc-h">
+    <span class="eyebrow">reference</span>
     <h1>API documentation</h1>
     <p>An authenticated REST API over your Cloudflare R2 bucket, plus one open endpoint for public sharing. Streaming upload and download, per-file expiration, search, sorting and bulk deletion.</p>
     <div class="note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      ${icon("key", 17)}
       <div>Everything under <code>/api/</code> needs <code>authorization: Bearer YOUR_API_KEY</code>. The Worker reads the key from its <code>API_KEY</code> secret. <code>/public/upload</code> and <code>/f/:id</code> are the only open routes.</div>
     </div>
   </div>
 
-  <div class="grp">Public &mdash; no key</div>
+  <div class="grp">public &mdash; no key</div>
   ${publicSection}
 
-  <div class="grp">Status</div>
+  <div class="grp">status</div>
   ${statusSection}
 
-  <div class="grp">Uploads</div>
+  <div class="grp">uploads</div>
   ${uploadSection}
 
-  <div class="grp">Files</div>
+  <div class="grp">files</div>
   ${fileSection}
 
-  <div class="grp">Lifetime values</div>
-  <p class="sec-p" style="font-size:14px;margin-top:14px">Accepted by the private API at upload. Public uploads ignore this and always get seven days.</p>
+  <div class="grp" id="lifetimes">lifetime values</div>
+  <p style="margin-top:16px;font-size:15.5px;color:var(--text);max-width:62ch">Accepted by the private API at upload. Public uploads ignore this and always get seven days.</p>
   ${table}
 </div>
 </main>
-${SITE_FOOTER}
+${siteFooter()}
+<script>${CLIENT_MASCOT}</script>
 </body>
 </html>`
   );

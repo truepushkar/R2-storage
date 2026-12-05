@@ -1,16 +1,16 @@
 (function () {
   var MAX_BYTES = 100 * 1024 * 1024;
-  var STORE = "cdn.links.v6";
+  var STORE = "cdn.links.v7";
 
   var ICON = {
     down: '<path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/>',
-    copy: '<rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     out: '<path d="M14 4h6v6m0-6L10 14M18 14v5H5V5h5"/>'
   };
 
   function icon(name) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>";
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + "</svg>";
   }
 
   function esc(value) {
@@ -29,20 +29,21 @@
 
   function toast(message, bad) {
     var node = document.getElementById("toast");
+    if (!node) return;
     node.textContent = message;
     node.className = "toast on" + (bad ? " bad" : "");
     clearTimeout(window.__toast);
-    window.__toast = setTimeout(function () { node.className = "toast"; }, 2600);
+    window.__toast = setTimeout(function () { node.className = "toast"; }, 2800);
   }
 
   function copy(value) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(value).then(
-        function () { toast("Link copied"); },
-        function () { window.prompt("Copy this link", value); }
+        function () { toast("Copied"); },
+        function () { window.prompt("Copy this", value); }
       );
     } else {
-      window.prompt("Copy this link", value);
+      window.prompt("Copy this", value);
     }
   }
 
@@ -76,32 +77,14 @@
   var readoutDate = document.getElementById("ro-date");
   var readoutNote = document.getElementById("ro-note");
 
-  function rail(ms, selected) {
-    var out = '<svg viewBox="-4 0 108 20" preserveAspectRatio="none" aria-hidden="true">';
-    out += '<line class="rail-line" x1="0" y1="10" x2="100" y2="10"/>';
-
-    if (ms === null) {
-      out += '<line class="rail-mark" x1="0" y1="10" x2="100" y2="10"/>';
-      out += '<circle class="rail-mark" cx="100" cy="10" r="3.4"/>';
-      return out + "</svg>";
-    }
-
+  function barWidth(ms) {
+    if (ms === null) return 100;
     var ratio = Math.log(ms / 3600e3) / Math.log(2160);
-    var width = Math.max(6, Math.min(100, ratio * 100));
-
-    out += '<line class="rail-mark" x1="0" y1="4" x2="0" y2="16"/>';
-    out += '<line class="rail-mark" x1="0" y1="10" x2="' + width + '" y2="10"/>';
-
-    if (selected) {
-      out += '<line class="rail-mark" x1="0" y1="7" x2="' + width + '" y2="7"/>';
-      out += '<line class="rail-mark" x1="0" y1="13" x2="' + width + '" y2="13"/>';
-    }
-
-    out += '<line class="rail-mark" x1="' + width + '" y1="4" x2="' + width + '" y2="16"/>';
-    return out + "</svg>";
+    return Math.max(5, Math.min(100, ratio * 100));
   }
 
   function readout(ms) {
+    if (!readoutDate) return;
     if (ms === null) {
       readoutDate.textContent = "never";
       readoutNote.textContent = "stays until you delete it";
@@ -115,11 +98,11 @@
     LIFETIMES.forEach(function (entry) {
       var button = document.createElement("button");
       button.type = "button";
-      button.className = "sr";
+      button.className = "life";
       button.setAttribute("aria-pressed", entry[0] === "7d" ? "true" : "false");
       button.innerHTML =
         '<span class="t">' + entry[0] + "</span>" +
-        '<span class="r">' + rail(entry[1], entry[0] === "7d") + "</span>" +
+        '<span class="bar" aria-hidden="true"><i style="width:' + barWidth(entry[1]) + '%"></i></span>' +
         '<span class="d">' + entry[2] + "</span>";
       button.addEventListener("click", function () {
         Array.prototype.forEach.call(sched.children, function (child) {
@@ -127,11 +110,13 @@
         });
         button.setAttribute("aria-pressed", "true");
         readout(entry[1]);
+        document.dispatchEvent(new CustomEvent("shell-event", { detail: "nod" }));
       });
       sched.appendChild(button);
     });
     readout(7 * 864e5);
   }
+
   /* ---------- api tabs ---------- */
 
   var NL = String.fromCharCode(10);
@@ -146,18 +131,18 @@
       path: "/api/upload",
       tag: "stream in",
       request: joinLines([
-        "curl -X PUT \"" + location.origin + "/api/upload?filename=clip.mp4&expires=7d\" \\",
-        "  -H \"authorization: Bearer $KEY\" \\",
-        "  -H \"content-type: video/mp4\" \\",
+        'curl -X PUT "' + location.origin + '/api/upload?filename=clip.mp4&expires=7d" \\',
+        '  -H "authorization: Bearer ***" \\',
+        '  -H "content-type: video/mp4" \\',
         "  --data-binary @clip.mp4"
       ]),
       response: joinLines([
         "{",
-        "  \"id\": \"a4e3c1...\",",
-        "  \"name\": \"clip.mp4\",",
-        "  \"size\": 184320000,",
-        "  \"expires_at\": \"2026-11-06T14:43Z\",",
-        "  \"download_url\": \"/api/files/a4e3c1...\"",
+        '  "id": "a4e3c1...",',
+        '  "name": "clip.mp4",',
+        '  "size": 184320000,',
+        '  "expires_at": "2026-11-06T14:43Z",',
+        '  "download_url": "/api/files/a4e3c1..."',
         "}"
       ])
     },
@@ -166,16 +151,16 @@
       path: "/public/upload",
       tag: "no key, fixed 7d",
       request: joinLines([
-        "curl -X PUT \"" + location.origin + "/public/upload?filename=notes.txt\" \\",
-        "  -H \"content-type: text/plain\" \\",
+        'curl -X PUT "' + location.origin + '/public/upload?filename=notes.txt" \\',
+        '  -H "content-type: text/plain" \\',
         "  --data-binary @notes.txt"
       ]),
       response: joinLines([
         "{",
-        "  \"id\": \"abc123...\",",
-        "  \"name\": \"notes.txt\",",
-        "  \"expires_at\": \"2026-11-06T14:43Z\",",
-        "  \"url\": \"" + location.origin + "/f/abc123...\"",
+        '  "id": "abc123...",',
+        '  "name": "notes.txt",',
+        '  "expires_at": "2026-11-06T14:43Z",',
+        '  "url": "' + location.origin + '/f/abc123..."',
         "}"
       ])
     },
@@ -184,14 +169,14 @@
       path: "/api/files",
       tag: "list + search",
       request: joinLines([
-        "curl \"" + location.origin + "/api/files?search=clip&sort=size&order=desc\" \\",
-        "  -H \"authorization: Bearer $KEY\""
+        'curl "' + location.origin + '/api/files?search=clip&sort=size&order=desc" \\',
+        '  -H "authorization: Bearer ***"'
       ]),
       response: joinLines([
         "{",
-        "  \"data\": [ { \"id\": \"a4e3c1...\", \"name\": \"clip.mp4\", \"size\": 184320000 } ],",
-        "  \"pagination\": { \"cursor\": null, \"has_more\": false },",
-        "  \"count\": 1",
+        '  "data": [ { "id": "a4e3c1...", "name": "clip.mp4", "size": 184320000 } ],',
+        '  "pagination": { "cursor": null, "has_more": false },',
+        '  "count": 1',
         "}"
       ])
     },
@@ -200,9 +185,9 @@
       path: "/api/files/:id",
       tag: "range bytes",
       request: joinLines([
-        "curl \"" + location.origin + "/api/files/a4e3c1...\" \\",
-        "  -H \"range: bytes=0-1023\" \\",
-        "  -H \"authorization: Bearer $KEY\""
+        'curl "' + location.origin + '/api/files/a4e3c1..." \\',
+        '  -H "range: bytes=0-1023" \\',
+        '  -H "authorization: Bearer ***"'
       ]),
       response: joinLines([
         "HTTP/1.1 206 Partial Content",
@@ -216,9 +201,9 @@
       path: "/api/files",
       tag: "bulk up to 1000",
       request: joinLines([
-        "curl -X DELETE \"" + location.origin + "/api/files\" \\",
-        "  -H \"authorization: Bearer $KEY\" \\",
-        "  -H \"content-type: application/json\" \\",
+        'curl -X DELETE "' + location.origin + '/api/files" \\',
+        '  -H "authorization: Bearer ***" \\',
+        '  -H "content-type: application/json" \\',
         "  --data @ids.json"
       ]),
       response: '{ "deleted": 2 }'
@@ -239,14 +224,30 @@
     return out;
   }
 
+  function verbClass(verb) {
+    return { PUT: "put", POST: "post", GET: "get", DEL: "del", DELETE: "del" }[verb] || "";
+  }
+
   function selectTab(index) {
     Array.prototype.forEach.call(tabBar.children, function (child, i) {
       child.setAttribute("aria-selected", i === index ? "true" : "false");
+      child.setAttribute("tabindex", i === index ? "0" : "-1");
     });
     var tab = TABS[index];
     pane.innerHTML =
-      '<div class="req"><div><div class="lbl">Request &middot; ' + esc(tab.tag) + '</div><pre>' + paint(tab.request) + "</pre></div>" +
-      '<div><div class="lbl">Response</div><pre>' + paint(tab.response) + "</pre></div></div>";
+      '<div class="req"><div><div class="lbl"><span>request &middot; ' + esc(tab.tag) + "</span>" +
+      '<button class="cp" type="button" data-copy="req">copy</button></div>' +
+      "<pre>" + paint(tab.request) + "</pre></div>" +
+      '<div><div class="lbl"><span>response</span></div><pre>' + paint(tab.response) + "</pre></div></div>";
+
+    var cp = pane.querySelector('[data-copy="req"]');
+    if (cp) {
+      cp.addEventListener("click", function () {
+        copy(tab.request);
+        cp.textContent = "copied";
+        setTimeout(function () { cp.textContent = "copy"; }, 1600);
+      });
+    }
   }
 
   if (tabBar) {
@@ -255,8 +256,18 @@
       button.type = "button";
       button.className = "tab";
       button.setAttribute("role", "tab");
-      button.innerHTML = '<span class="verb">' + tab.verb + "</span>" + esc(tab.path);
+      button.innerHTML = '<span class="v ' + verbClass(tab.verb) + '">' + tab.verb + "</span>" + esc(tab.path);
       button.addEventListener("click", function () { selectTab(index); });
+      button.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight") next = (index + 1) % TABS.length;
+        if (event.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
+        if (next !== null) {
+          event.preventDefault();
+          tabBar.children[next].focus();
+          selectTab(next);
+        }
+      });
       tabBar.appendChild(button);
     });
     selectTab(0);
@@ -266,6 +277,7 @@
 
   var target = document.getElementById("drop-target");
   var picker = document.getElementById("file-input");
+  var pickButton = document.getElementById("pick-button");
   var queue = document.getElementById("queue");
   var panel = document.getElementById("links-panel");
   var list = document.getElementById("links");
@@ -297,7 +309,7 @@
     row.className = "slip";
     row.innerHTML =
       '<div style="min-width:0"><div class="nm">' + esc(entry.name) + "</div>" +
-      '<div class="sub">' + fmtBytes(entry.size) + ' &middot; <b>/f/' + esc(String(entry.id).slice(0, 6)) + "</b> &middot; " + left(entry.expires_at) + "</div></div>";
+      '<div class="sub">' + fmtBytes(entry.size) + " &middot; /f/" + esc(String(entry.id).slice(0, 6)) + " &middot; " + left(entry.expires_at) + "</div></div>";
 
     var acts = document.createElement("div");
     acts.className = "acts";
@@ -306,6 +318,7 @@
       var node = document.createElement(handler ? "button" : "a");
       node.className = "ib";
       node.title = title;
+      node.setAttribute("aria-label", title);
       node.innerHTML = icon(glyph);
       if (handler) {
         node.type = "button";
@@ -336,6 +349,7 @@
   function render() {
     var entries = living(read());
     write(entries);
+    if (!panel) return;
     panel.hidden = !entries.length;
     list.innerHTML = "";
     entries.forEach(function (entry) { list.appendChild(slip(entry)); });
@@ -350,27 +364,39 @@
     });
   }
 
-  picker.addEventListener("change", function () {
-    enqueue(picker.files);
-    picker.value = "";
-  });
-
-  ["dragenter", "dragover"].forEach(function (name) {
-    target.addEventListener(name, function (event) {
+  if (pickButton && picker) {
+    pickButton.addEventListener("click", function (event) {
       event.preventDefault();
-      target.classList.add("over");
+      event.stopPropagation();
+      picker.click();
     });
-  });
+  }
 
-  ["dragleave", "drop"].forEach(function (name) {
-    target.addEventListener(name, function (event) {
-      event.preventDefault();
-      target.classList.remove("over");
-      if (name === "drop" && event.dataTransfer && event.dataTransfer.files.length) {
-        enqueue(event.dataTransfer.files);
-      }
+  if (picker) {
+    picker.addEventListener("change", function () {
+      enqueue(picker.files);
+      picker.value = "";
     });
-  });
+  }
+
+  if (target) {
+    ["dragenter", "dragover"].forEach(function (name) {
+      target.addEventListener(name, function (event) {
+        event.preventDefault();
+        target.classList.add("over");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(function (name) {
+      target.addEventListener(name, function (event) {
+        event.preventDefault();
+        target.classList.remove("over");
+        if (name === "drop" && event.dataTransfer && event.dataTransfer.files.length) {
+          enqueue(event.dataTransfer.files);
+        }
+      });
+    });
+  }
 
   document.addEventListener("paste", function (event) {
     if (event.clipboardData && event.clipboardData.files.length) enqueue(event.clipboardData.files);
@@ -378,7 +404,7 @@
 
   ["dragover", "drop"].forEach(function (name) {
     window.addEventListener(name, function (event) {
-      if (!target.contains(event.target)) event.preventDefault();
+      if (!target || !target.contains(event.target)) event.preventDefault();
     });
   });
 
@@ -408,9 +434,9 @@
     var fill = row.querySelector(".meter i");
 
     function fail(message) {
+      row.classList.add("failed");
       state.textContent = "failed";
-      state.style.color = "var(--bad)";
-      fill.style.background = "var(--bad)";
+      if (fill.parentNode) fill.parentNode.style.display = "none";
       var note = document.createElement("div");
       note.className = "err";
       note.textContent = message;
@@ -453,6 +479,7 @@
         write(entries.slice(0, 100));
         render();
         toast("Link ready");
+        document.dispatchEvent(new CustomEvent("shell-event", { detail: "hop" }));
       } else {
         fail((data.error && data.error.message) || "Upload failed. Try again.");
       }
@@ -469,6 +496,17 @@
 
   render();
 
+  /* ---------- faq + character reactions ---------- */
+
+  var qs = document.querySelector(".qs");
+  if (qs) {
+    Array.prototype.forEach.call(qs.querySelectorAll("details"), function (item) {
+      item.addEventListener("toggle", function () {
+        if (item.open) document.dispatchEvent(new CustomEvent("shell-event", { detail: "nod" }));
+      });
+    });
+  }
+
   /* ---------- sign in ---------- */
 
   var form = document.getElementById("login");
@@ -476,43 +514,50 @@
   var errorBox = document.getElementById("login-err");
   var label = document.getElementById("login-label");
   var submit = document.getElementById("login-btn");
+  var reveal = document.getElementById("reveal");
 
-  document.getElementById("reveal").addEventListener("click", function () {
-    keyField.type = keyField.type === "password" ? "text" : "password";
-  });
+  if (reveal && keyField) {
+    reveal.addEventListener("click", function () {
+      keyField.type = keyField.type === "password" ? "text" : "password";
+      reveal.setAttribute("aria-label", keyField.type === "password" ? "Show key" : "Hide key");
+    });
+  }
 
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    var token = keyField.value.trim();
-    errorBox.classList.remove("on");
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var token = keyField.value.trim();
+      errorBox.classList.remove("on");
 
-    if (!token) {
-      errorBox.textContent = "Enter your API key to continue.";
-      errorBox.classList.add("on");
-      return;
-    }
-
-    submit.disabled = true;
-    label.textContent = "Signing in...";
-
-    fetch("/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ token: token })
-    })
-      .then(function (response) {
-        return response.json().then(function (data) {
-          if (!response.ok) throw new Error((data.error && data.error.message) || "Login failed.");
-          return data;
-        });
-      })
-      .then(function () { location.href = "/dashboard"; })
-      .catch(function (error) {
-        errorBox.textContent = error.message;
+      if (!token) {
+        errorBox.textContent = "Enter your API key to continue.";
         errorBox.classList.add("on");
-        submit.disabled = false;
-        label.textContent = "Sign in";
-      });
-  });
+        keyField.focus();
+        return;
+      }
+
+      submit.disabled = true;
+      label.textContent = "signing in...";
+
+      fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ token: token })
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            if (!response.ok) throw new Error((data.error && data.error.message) || "Login failed.");
+            return data;
+          });
+        })
+        .then(function () { location.href = "/dashboard"; })
+        .catch(function (error) {
+          errorBox.textContent = error.message;
+          errorBox.classList.add("on");
+          submit.disabled = false;
+          label.textContent = "sign in";
+        });
+    });
+  }
 })();

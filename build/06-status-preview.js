@@ -3,9 +3,7 @@
    STATUS PAGES
    ============================================================ */
 
-function statusPage({ status, code, title, message, tone }) {
-  const accent = tone === "warn" ? "var(--amber)" : "var(--bad)";
-
+function statusPage({ status, code, title, message, tone, species }) {
   return htmlPage(
     `<!DOCTYPE html>
 <html lang="en">
@@ -13,22 +11,25 @@ function statusPage({ status, code, title, message, tone }) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${title} &mdash; Content Delivery</title>
+<title>${title} &mdash; content delivery</title>
+<meta name="theme-color" content="#ffffff">
 ${HEAD}
 </head>
 <body>
-${SITE_HEADER}
+${siteHeader("")}
 <main id="main">
 <div class="status">
   <div class="box">
-    <div class="code" style="color:${accent}">${code}</div>
+    ${sprite(species || "dome", "Say hello to the dome", "92px")}
+    <div class="code">${code}</div>
     <h1>${title}</h1>
     <p>${message}</p>
-    <div class="a"><a class="btn pri" href="/">Back to Content Delivery</a></div>
+    <div class="a"><a class="btn dark" href="/">back to the drop</a><a class="btn" href="/docs">api docs</a></div>
   </div>
 </div>
 </main>
-${SITE_FOOTER}
+${siteFooter()}
+<script>${CLIENT_MASCOT}</script>
 </body>
 </html>`,
     status
@@ -53,6 +54,7 @@ function expiredPage() {
     message:
       "Public files are kept for seven days and then deleted. Ask whoever sent it to upload the file again.",
     tone: "warn",
+    species: "folder",
   });
 }
 
@@ -72,8 +74,8 @@ function previewGlyph(type) {
 }
 
 const GLYPHS = {
-  img: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-6 6"/>',
-  vid: '<rect x="3" y="5" width="13" height="14" rx="1.5"/><path d="M16 10l5-3v10l-5-3z"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-6 6"/>',
+  vid: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
   aud: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
   pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
   zip: '<path d="M4 6h16v14H4z"/><path d="M12 6v6M10 12h4M12 15v3"/>',
@@ -101,8 +103,7 @@ function previewPage(file) {
   if (type.startsWith("image/")) {
     media = '<img src="' + raw + '" alt="' + name + '">';
   } else if (type.startsWith("video/")) {
-    media =
-      '<video src="' + raw + '" controls playsinline preload="metadata"></video>';
+    media = '<video src="' + raw + '" controls playsinline preload="metadata"></video>';
   } else if (type.startsWith("audio/")) {
     media = '<audio src="' + raw + '" controls preload="metadata"></audio>';
   } else if (type.includes("pdf")) {
@@ -113,7 +114,7 @@ function previewPage(file) {
     type.includes("csv") ||
     type.includes("xml")
   ) {
-    media = '<pre id="text">Loading…</pre>';
+    media = '<pre id="text">Loading&hellip;</pre>';
   } else {
     media =
       '<div class="nopv">' +
@@ -128,37 +129,40 @@ function previewPage(file) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${name} &mdash; Content Delivery</title>
+<title>${name} &mdash; content delivery</title>
+<meta name="theme-color" content="#ffffff">
 ${HEAD}
 </head>
 <body>
-${SITE_HEADER}
+${siteHeader("")}
 <main id="main">
 <div class="pv">
   <div class="pv-card">
-    <div class="pv-h">
-      <div class="g">${glyphSvg(previewGlyph(file.type))}</div>
-      <div class="meta">
-        <div class="n" title="${name}">${name}</div>
-        <div class="s">${formatBytes(file.size)} &middot; ${htmlEscape(
+    <div class="pv-in">
+      <div class="pv-h">
+        <div class="g">${glyphSvg(previewGlyph(file.type))}</div>
+        <div class="meta">
+          <div class="n" title="${name}">${name}</div>
+          <div class="s">${formatBytes(file.size)} &middot; ${htmlEscape(
       file.type
     )} &middot; <b>${relativeTime(file.expiresAt)}</b></div>
+        </div>
+        <div class="acts">
+          <a class="btn dark sm" href="${download}" download>download</a>
+          <a class="btn sm" href="${raw}" target="_blank" rel="noopener">raw</a>
+        </div>
       </div>
-      <div class="acts">
-        <a class="btn pri sm" href="${download}" download>Download</a>
-        <a class="btn sm" href="${raw}" target="_blank" rel="noopener">Raw</a>
+      <div class="pv-b">${media}</div>
+      <div class="pv-f">
+        <input id="link" type="text" readonly aria-label="Link to this file">
+        <button id="copy" class="btn" type="button"><span id="copy-label">copy link</span></button>
       </div>
-    </div>
-    <div class="pv-b">${media}</div>
-    <div class="pv-f">
-      <input id="link" type="text" readonly aria-label="Link to this file">
-      <button id="copy" class="btn" type="button"><span id="copy-label">Copy link</span></button>
     </div>
   </div>
-  <p class="sec-p" style="font-size:13.5px;margin-top:18px">This link deletes itself. <a href="/" style="color:var(--amber)">Send a file of your own</a>.</p>
 </div>
+<p class="pv-foot">This link deletes itself on ${relativeTime(file.expiresAt)}. <a href="/">Send a file of your own</a>.</p>
 </main>
-${SITE_FOOTER}
+${siteFooter()}
 <script>
 (function () {
   var field = document.getElementById("link");
@@ -170,8 +174,8 @@ ${SITE_FOOTER}
 
   copy.addEventListener("click", function () {
     var mark = function () {
-      label.textContent = "Copied";
-      setTimeout(function () { label.textContent = "Copy link"; }, 1600);
+      label.textContent = "copied";
+      setTimeout(function () { label.textContent = "copy link"; }, 1600);
     };
     var manual = function () {
       field.select();
@@ -194,6 +198,7 @@ ${SITE_FOOTER}
   }
 })();
 </script>
+<script>${CLIENT_MASCOT}</script>
 </body>
 </html>`
   );

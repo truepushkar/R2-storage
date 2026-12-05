@@ -4,8 +4,8 @@
   var timer = null;
 
   var GLYPH = {
-    img: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-6 6"/>',
-    vid: '<rect x="3" y="5" width="13" height="14" rx="1.5"/><path d="M16 10l5-3v10l-5-3z"/>',
+    img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-6 6"/>',
+    vid: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
     aud: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
     pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
     zip: '<path d="M4 6h16v14H4z"/><path d="M12 6v6M10 12h4M12 15v3"/>',
@@ -25,7 +25,7 @@
   }
 
   function glyphSvg(type) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GLYPH[glyph(type)] + "</svg>";
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GLYPH[glyph(type)] + "</svg>";
   }
 
   function esc(value) {
@@ -90,11 +90,11 @@
     var rows = "";
     for (var i = 0; i < 5; i++) {
       rows += '<tr><td class="cb"></td>' +
-        '<td><div style="height:13px;width:180px;background:var(--glass-3)"></div></td>' +
-        '<td><div style="height:13px;width:52px;background:var(--glass-3)"></div></td>' +
-        '<td><div style="height:13px;width:110px;background:var(--glass-3)"></div></td>' +
-        '<td><div style="height:13px;width:56px;background:var(--glass-3)"></div></td>' +
-        '<td><div style="height:13px;width:200px;background:var(--glass-3)"></div></td></tr>';
+        '<td><div style="height:13px;width:180px;border-radius:5px;background:var(--wash)"></div></td>' +
+        '<td><div style="height:13px;width:52px;border-radius:5px;background:var(--wash)"></div></td>' +
+        '<td><div style="height:13px;width:110px;border-radius:5px;background:var(--wash)"></div></td>' +
+        '<td><div style="height:13px;width:56px;border-radius:5px;background:var(--wash)"></div></td>' +
+        '<td><div style="height:13px;width:200px;border-radius:5px;background:var(--wash)"></div></td></tr>';
     }
     return rows;
   }
@@ -169,15 +169,15 @@
         '<td><div class="fn"><div class="g">' + glyphSvg(file.content_type) + "</div>" +
         '<div class="meta"><div class="n" title="' + esc(file.name) + '">' + esc(file.name) + "</div>" +
         '<div class="ct">' + esc(file.content_type) + badge + "</div></div></div></td>" +
-        '<td style="font-family:var(--m);font-size:12px;white-space:nowrap">' + fmtBytes(file.size) + "</td>" +
-        '<td style="font-family:var(--m);font-size:12px;white-space:nowrap">' + fmtDate(file.uploaded_at) + "</td>" +
-        '<td>' + expiry + "</td>" +
+        '<td style="font-family:var(--m);font-size:12.5px;white-space:nowrap">' + fmtBytes(file.size) + "</td>" +
+        '<td style="font-family:var(--m);font-size:12.5px;white-space:nowrap">' + fmtDate(file.uploaded_at) + "</td>" +
+        "<td>" + expiry + "</td>" +
         '<td><div class="rowact">' +
-        '<button class="mini" data-open="' + esc(file.id) + '">Open</button>' +
-        '<button class="mini" data-download="' + esc(file.id) + '">Download</button>' +
-        (file.public_url ? '<button class="mini" data-copy="' + esc(file.id) + '">Copy link</button>' : "") +
-        '<button class="mini" data-info="' + esc(file.id) + '">Info</button>' +
-        '<button class="mini dng" data-delete="' + esc(file.id) + '">Delete</button>' +
+        '<button class="mini" data-open="' + esc(file.id) + '">open</button>' +
+        '<button class="mini" data-download="' + esc(file.id) + '">download</button>' +
+        (file.public_url ? '<button class="mini" data-copy="' + esc(file.id) + '">copy link</button>' : "") +
+        '<button class="mini" data-info="' + esc(file.id) + '">info</button>' +
+        '<button class="mini dng" data-delete="' + esc(file.id) + '">delete</button>' +
         "</div></td>";
 
       body.appendChild(tr);
@@ -198,6 +198,7 @@
       })
       .catch(function () {});
   }
+
   /* ---------- upload ---------- */
 
   function upload() {
@@ -314,7 +315,7 @@
   /* ---------- info modal ---------- */
 
   function cell(label, value, wide) {
-    return '<div' + (wide ? ' class="wide"' : "") + '>' +
+    return "<div" + (wide ? ' class="wide"' : "") + ">" +
       '<div class="k">' + label + "</div>" +
       '<div class="v">' + value + "</div></div>";
   }
@@ -378,6 +379,7 @@
   document.getElementById("bulk-delete").addEventListener("click", bulkDelete);
   document.getElementById("upload-button").addEventListener("click", upload);
   document.getElementById("refresh").addEventListener("click", function () { refreshAll(); });
+  document.getElementById("refresh-2").addEventListener("click", function () { refreshAll(); });
   document.getElementById("sort").addEventListener("change", loadFiles);
   document.getElementById("type-filter").addEventListener("change", loadFiles);
 
@@ -405,16 +407,17 @@
   (function () {
     var panel = document.querySelector(".up");
     var input = document.getElementById("file-input");
+    if (!panel) return;
     ["dragenter", "dragover"].forEach(function (name) {
       panel.addEventListener(name, function (event) {
         event.preventDefault();
-        panel.style.borderColor = "var(--amber)";
+        panel.style.background = "var(--blue-t)";
       });
     });
     ["dragleave", "drop"].forEach(function (name) {
       panel.addEventListener(name, function (event) {
         event.preventDefault();
-        panel.style.borderColor = "";
+        panel.style.background = "";
         if (name === "drop" && event.dataTransfer.files.length) input.files = event.dataTransfer.files;
       });
     });

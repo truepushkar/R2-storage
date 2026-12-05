@@ -8,6 +8,7 @@ const root = path.join(d, "..");
 const css = fs.readFileSync(path.join(d, "01-css.txt"), "utf8");
 const clientHome = fs.readFileSync(path.join(d, "client", "home.js"), "utf8");
 const clientDash = fs.readFileSync(path.join(d, "client", "dashboard.js"), "utf8");
+const clientMascot = fs.readFileSync(path.join(d, "client", "mascot.js"), "utf8");
 
 // Escape for splicing INSIDE a template literal in the generated Worker.
 function forTemplate(s) {
@@ -29,6 +30,7 @@ for (const part of parts) {
   text = text.replace(String.fromCharCode(34) + "__CSS__" + String.fromCharCode(34), JSON.stringify(css));
   text = text.split("$" + "{CLIENT_HOME}").join(forTemplate(clientHome));
   text = text.split("$" + "{CLIENT_DASH}").join(forTemplate(clientDash));
+  text = text.split("$" + "{CLIENT_MASCOT}").join(forTemplate(clientMascot));
   out += text + "\n";
 }
 

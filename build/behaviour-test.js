@@ -168,7 +168,7 @@ function check(name, cond, detail) {
   // dashboard with cookie
   r = await call("GET", "/dashboard", { headers: { cookie: "session=test-key-123" } });
   const dashHtml = await r.text();
-  check("dashboard authed 200", r.status === 200 && dashHtml.includes("Private upload"), "got " + r.status);
+  check("dashboard authed 200", r.status === 200 && dashHtml.toLowerCase().includes("private upload"), "got " + r.status);
 
   // CORS preflight
   r = await call("OPTIONS", "/api/files");

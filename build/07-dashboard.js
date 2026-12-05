@@ -5,14 +5,17 @@
 
 function dashboardShell() {
   return (
-    '<header class="bar"><div class="bar-in">' +
-    '<a class="mark" href="/"><i>' +
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' +
-    "</i>Content Delivery</a>" +
-    '<nav><a href="/docs">Docs</a><a href="/">Public drop</a></nav>' +
-    '<button id="refresh" class="btn" type="button">Refresh</button>' +
-    '<button id="logout" class="btn dng" type="button">Log out</button>' +
-    "</div></header>"
+    '<header class="bar"><a class="brand" href="/">' + BRAND_MARK + "content delivery</a>" +
+    '<nav aria-label="main">' +
+    '<a href="/docs">docs</a><a href="/">public drop</a>' +
+    '<button id="refresh" class="btn sm ghost" type="button" style="margin-left:8px">refresh</button>' +
+    '<button id="logout" class="btn sm dng" type="button">log out</button>' +
+    "</nav>" +
+    '<details class="menu"><summary><span class="vh">menu</span><span class="br" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span></span></summary>' +
+    '<nav aria-label="every page">' +
+    '<a href="/docs">docs</a><a href="/">public drop</a>' +
+    '<a href="#" id="refresh-m">refresh</a><a href="#" id="logout-m">log out</a>' +
+    "</nav></details></header>"
   );
 }
 
@@ -42,8 +45,9 @@ function dashboardPage() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard &mdash; Content Delivery</title>
+<title>dashboard &mdash; content delivery</title>
 <meta name="description" content="Manage files in your Content Delivery bucket.">
+<meta name="theme-color" content="#ffffff">
 ${HEAD}
 </head>
 <body>
@@ -53,71 +57,74 @@ ${dashboardShell()}
 <div class="dash">
 
   <div class="stats">
-    <div class="stat"><div class="k">Files</div><div class="v" id="stat-files">&mdash;</div></div>
-    <div class="stat"><div class="k">Storage used</div><div class="v" id="stat-storage">&mdash;</div></div>
-    <div class="stat"><div class="k">Public</div><div class="v" id="stat-public">&mdash;</div></div>
-    <div class="stat am"><div class="k">Expired</div><div class="v" id="stat-expired">&mdash;</div></div>
+    <div class="stat"><div class="k">files</div><div class="v" id="stat-files">&mdash;</div></div>
+    <div class="stat"><div class="k">storage used</div><div class="v" id="stat-storage">&mdash;</div></div>
+    <div class="stat"><div class="k">public</div><div class="v" id="stat-public">&mdash;</div></div>
+    <div class="stat am"><div class="k">expired</div><div class="v" id="stat-expired">&mdash;</div></div>
   </div>
 
   <section class="up" aria-label="Upload">
     <div class="top">
-      <div class="h">Private upload &middot; streams to R2, no size cap</div>
-      <div class="h" style="color:var(--mute)">bucket: ${BUCKET_NAME} &middot; v${VERSION}</div>
+      <div class="h">private upload <em>streams to R2, no size cap</em></div>
+      <div class="h" style="font:400 12px/1.4 var(--m);color:var(--ink-3)">bucket: ${BUCKET_NAME} &middot; v${VERSION}</div>
     </div>
     <div class="row">
       <input id="file-input" type="file" aria-label="Choose a file">
-      <label class="sr-only" for="lifetime">Lifetime</label>
+      <label class="vh" for="lifetime">Lifetime</label>
       <select id="lifetime" aria-label="Lifetime">${lifetimeOptions}</select>
-      <button id="upload-button" class="btn pri" type="button">Upload</button>
+      <button id="upload-button" class="btn dark" type="button">upload</button>
     </div>
     <div id="progress" role="status"></div>
   </section>
 
   <section class="files" aria-label="Files">
-    <div class="files-h">
-      <div class="t">Files <em id="result-count">&mdash;</em></div>
-    </div>
-
-    <div class="bulkbar" id="bulk">
-      <span class="n" id="selected-text">0 selected</span>
-      <div style="display:flex;gap:6px">
-        <button id="clear-selection" class="btn sm" type="button">Clear</button>
-        <button id="bulk-delete" class="btn sm dng" type="button">Delete selected</button>
+    <div class="files-in">
+      <div class="files-h">
+        <div class="t">Files <em id="result-count">&mdash;</em></div>
+        <button id="refresh-2" class="btn sm" type="button">refresh</button>
       </div>
-    </div>
 
-    <div class="filters">
-      <input id="search" type="search" placeholder="Search by filename" aria-label="Search files">
-      <select id="type-filter" aria-label="Filter by type">
-        <option value="">All types</option>
-        <option value="image/">Images</option>
-        <option value="video/">Videos</option>
-        <option value="audio/">Audio</option>
-        <option value="application/pdf">PDF</option>
-        <option value="text/">Text</option>
-        <option value="application/zip">ZIP</option>
-      </select>
-      <select id="sort" aria-label="Sort by">
-        <option value="uploaded">Newest first</option>
-        <option value="name">Name</option>
-        <option value="size">Size</option>
-      </select>
-    </div>
+      <div class="bulkbar" id="bulk">
+        <span class="n" id="selected-text">0 selected</span>
+        <div>
+          <button id="clear-selection" class="btn sm" type="button">clear</button>
+          <button id="bulk-delete" class="btn sm dng" type="button">delete selected</button>
+        </div>
+      </div>
 
-    <div class="tablewrap">
-      <table class="files-t">
-        <thead>
-          <tr>
-            <th class="cb"><input id="select-all" type="checkbox" aria-label="Select all"></th>
-            <th>File</th>
-            <th>Size</th>
-            <th>Uploaded</th>
-            <th>Expires</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <div class="filters">
+        <input id="search" type="search" placeholder="search by filename" aria-label="Search files">
+        <select id="type-filter" aria-label="Filter by type">
+          <option value="">all types</option>
+          <option value="image/">images</option>
+          <option value="video/">videos</option>
+          <option value="audio/">audio</option>
+          <option value="application/pdf">pdf</option>
+          <option value="text/">text</option>
+          <option value="application/zip">zip</option>
+        </select>
+        <select id="sort" aria-label="Sort by">
+          <option value="uploaded">newest first</option>
+          <option value="name">name</option>
+          <option value="size">size</option>
+        </select>
+      </div>
+
+      <div class="tablewrap">
+        <table class="files-t">
+          <thead>
+            <tr>
+              <th class="cb"><input id="select-all" type="checkbox" aria-label="Select all"></th>
+              <th>file</th>
+              <th>size</th>
+              <th>uploaded</th>
+              <th>expires</th>
+              <th>actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -128,9 +135,7 @@ ${dashboardShell()}
   <div class="card">
     <div class="mh">
       <span>File information</span>
-      <button id="modal-close" class="ib" type="button" aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
+      <button id="modal-close" class="ib" type="button" aria-label="Close">${icon("x", 16)}</button>
     </div>
     <div id="modal-body" class="kv"></div>
   </div>
