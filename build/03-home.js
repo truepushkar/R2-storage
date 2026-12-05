@@ -221,8 +221,8 @@ ${siteHeader("drop")}
     </div>
 
     <div class="card">
-      <h3 style="font-size:20px">Available with your key</h3>
-      <p class="sub" style="margin-top:6px">Pick a lifetime to see when an upload would be deleted.</p>
+      <h3 style="font-size:19px">Available with your key</h3>
+      <p class="sub" style="margin-top:5px;font-size:14px">Pick a lifetime to see when an upload would be deleted.</p>
       <div class="sched life-list" id="sched" role="group" aria-label="Lifetimes available to the private API"></div>
       <div class="readout"><span>Upload now &rarr; deletes <b id="ro-date">&mdash;</b></span><span class="sep"></span><span id="ro-note">&nbsp;</span></div>
     </div>

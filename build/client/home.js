@@ -62,15 +62,15 @@
   /* ---------- lifetime schedule: private API only ---------- */
 
   var LIFETIMES = [
-    ["1h", 3600e3, "one working session"],
-    ["6h", 6 * 3600e3, "overnight"],
-    ["12h", 12 * 3600e3, "half a day"],
-    ["1d", 864e5, "a day"],
-    ["3d", 3 * 864e5, "a weekend"],
-    ["7d", 7 * 864e5, "a week"],
-    ["30d", 30 * 864e5, "a month"],
-    ["90d", 90 * 864e5, "a quarter"],
-    ["never", null, "until deleted"]
+    ["1h", 3600e3, "1 hour"],
+    ["6h", 6 * 3600e3, "6 hours"],
+    ["12h", 12 * 3600e3, "12 hours"],
+    ["1d", 864e5, "1 day"],
+    ["3d", 3 * 864e5, "3 days"],
+    ["7d", 7 * 864e5, "7 days"],
+    ["30d", 30 * 864e5, "30 days"],
+    ["90d", 90 * 864e5, "90 days"],
+    ["never", null, "never"],
   ];
 
   var sched = document.getElementById("sched");
