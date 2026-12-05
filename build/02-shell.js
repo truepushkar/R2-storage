@@ -313,7 +313,7 @@ function siteFooter() {
     '<a class="fl" href="/#patch">sign in with a key</a>' +
     '<a class="fl" href="/docs#lifetimes">lifetime values</a></div>' +
     "</div>" +
-    '<div class="foot-fine"><span>Content Delivery v' + VERSION + " · Cloudflare Workers + R2</span>" +
+    '<div class="foot-fine"><span>Content Delivery v' + VERSION + " &middot; Cloudflare Workers &amp; R2</span>" +
     '<span class="sp">public drops expire after 7 days, always</span></div>' +
     "</footer>"
   );

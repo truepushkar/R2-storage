@@ -12,7 +12,16 @@
 
   class ShellSprite extends HTMLElement {
     connectedCallback() {
-      this.mountFrame = requestAnimationFrame(() => this.mount());
+      // Mount synchronously: requestAnimationFrame does not fire in a background
+      // tab, which would leave the sprite as a raw SVG with no button, no focus
+      // target and no reactions. The inline drawing is already parsed by the time
+      // the parser upgrades this element, so the retry covers only the rare case
+      // of a framework inserting the host before its children.
+      this.mount();
+      if (!this.querySelector("button")) {
+        this.mountFrame = requestAnimationFrame(() => this.mount());
+        this.mountTimer = setTimeout(() => this.mount(), 120);
+      }
     }
     mount() {
       const svg = this.querySelector("svg");
@@ -167,6 +176,7 @@
     }
     disconnectedCallback() {
       cancelAnimationFrame(this.mountFrame);
+      clearTimeout(this.mountTimer);
       this.controller?.abort();
       this.observer?.disconnect();
       this.pose?.cancel();

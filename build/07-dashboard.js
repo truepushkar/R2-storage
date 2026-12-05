@@ -8,13 +8,14 @@ function dashboardShell() {
     '<header class="bar"><a class="brand" href="/">' + BRAND_MARK + "content delivery</a>" +
     '<nav aria-label="main">' +
     '<a href="/docs">docs</a><a href="/">public drop</a>' +
+    '<span class="dashbar-actions">' +
     '<button id="refresh" class="btn sm ghost" type="button" style="margin-left:8px">refresh</button>' +
     '<button id="logout" class="btn sm dng" type="button">log out</button>' +
-    "</nav>" +
+    "</span></nav>" +
     '<details class="menu"><summary><span class="vh">menu</span><span class="br" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span></span></summary>' +
     '<nav aria-label="every page">' +
     '<a href="/docs">docs</a><a href="/">public drop</a>' +
-    '<a href="#" id="refresh-m">refresh</a><a href="#" id="logout-m">log out</a>' +
+    '<button type="button" id="refresh-m" class="mnav">refresh</button><button type="button" id="logout-m" class="mnav danger">log out</button>' +
     "</nav></details></header>"
   );
 }

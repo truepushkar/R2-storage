@@ -378,7 +378,15 @@
 
   document.getElementById("bulk-delete").addEventListener("click", bulkDelete);
   document.getElementById("upload-button").addEventListener("click", upload);
+  function doLogout() {
+    fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).finally(function () {
+      location.href = "/";
+    });
+  }
+
   document.getElementById("refresh").addEventListener("click", function () { refreshAll(); });
+  document.getElementById("refresh-m").addEventListener("click", function () { refreshAll(); toast("Refreshed."); });
+  document.getElementById("logout-m").addEventListener("click", doLogout);
   document.getElementById("refresh-2").addEventListener("click", function () { refreshAll(); });
   document.getElementById("sort").addEventListener("change", loadFiles);
   document.getElementById("type-filter").addEventListener("change", loadFiles);
@@ -397,11 +405,7 @@
     if (event.key === "Escape") closeModal();
   });
 
-  document.getElementById("logout").addEventListener("click", function () {
-    fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).finally(function () {
-      location.href = "/";
-    });
-  });
+  document.getElementById("logout").addEventListener("click", doLogout);
 
   /* drop a file onto the input by dragging anywhere on the upload panel */
   (function () {

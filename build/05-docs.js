@@ -240,7 +240,7 @@ function docsPage() {
   ];
 
   const table =
-    '<table class="exp"><thead><tr><th>Value</th><th>Lifetime</th><th></th></tr></thead><tbody>' +
+    '<div class="tablewrap-x"><table class="exp"><thead><tr><th>Value</th><th>Lifetime</th><th></th></tr></thead><tbody>' +
     lifetimes
       .map(
         (row) =>
@@ -249,7 +249,7 @@ function docsPage() {
           "</td></tr>"
       )
       .join("") +
-    "</tbody></table>";
+    "</tbody></table></div>";
 
   return htmlPage(
     `<!DOCTYPE html>
