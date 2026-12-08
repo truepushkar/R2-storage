@@ -94,11 +94,19 @@
     readoutNote.textContent = "swept by the next cron run";
   }
 
+  function flip() {
+    if (!readoutDate) return;
+    readoutDate.classList.remove("flip");
+    void readoutDate.offsetWidth;
+    readoutDate.classList.add("flip");
+  }
+
   if (sched) {
-    LIFETIMES.forEach(function (entry) {
+    LIFETIMES.forEach(function (entry, index) {
       var button = document.createElement("button");
       button.type = "button";
       button.className = "life";
+      button.style.setProperty("--i", index);
       button.setAttribute("aria-pressed", entry[0] === "7d" ? "true" : "false");
       button.innerHTML =
         '<span class="t">' + entry[0] + "</span>" +
@@ -110,6 +118,7 @@
         });
         button.setAttribute("aria-pressed", "true");
         readout(entry[1]);
+        flip();
         document.dispatchEvent(new CustomEvent("shell-event", { detail: "nod" }));
       });
       sched.appendChild(button);
@@ -346,13 +355,17 @@
     return row;
   }
 
-  function render() {
+  function render(freshId) {
     var entries = living(read());
     write(entries);
     if (!panel) return;
     panel.hidden = !entries.length;
     list.innerHTML = "";
-    entries.forEach(function (entry) { list.appendChild(slip(entry)); });
+    entries.forEach(function (entry) {
+      var row = slip(entry);
+      if (freshId && entry.id === freshId) row.classList.add("fresh");
+      list.appendChild(row);
+    });
   }
 
   var clearButton = document.getElementById("clear-links");
@@ -457,7 +470,7 @@
     xhr.upload.addEventListener("progress", function (event) {
       if (!event.lengthComputable) return;
       var percent = Math.round((event.loaded / event.total) * 100);
-      fill.style.width = percent + "%";
+      fill.style.transform = "scaleX(" + percent / 100 + ")";
       state.textContent = percent + "%";
     });
 
@@ -477,7 +490,7 @@
           expires_at: data.expires_at
         });
         write(entries.slice(0, 100));
-        render();
+        render(data.id);
         toast("Link ready");
         document.dispatchEvent(new CustomEvent("shell-event", { detail: "hop" }));
       } else {

@@ -12,7 +12,7 @@ function statusPage({ status, code, title, message, tone, species }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${title} &mdash; content delivery</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
 ${HEAD}
 </head>
 <body>
@@ -30,6 +30,7 @@ ${siteHeader("")}
 </main>
 ${siteFooter()}
 <script>${CLIENT_MASCOT}</script>
+<script>${CLIENT_CHROME}</script>
 </body>
 </html>`,
     status
@@ -92,6 +93,13 @@ function glyphSvg(name) {
   );
 }
 
+function previewTerm(expiresAt) {
+  const rel = relativeTime(expiresAt);
+  if (rel.startsWith("expires in ")) return "This link " + rel + ", then deletes itself.";
+  if (rel === "expired") return "This link has expired.";
+  return "This link does not expire.";
+}
+
 function previewPage(file) {
   const raw = PUBLIC_PREFIX + encodeURIComponent(file.id) + "?raw=1";
   const download = PUBLIC_PREFIX + encodeURIComponent(file.id) + "?download=1";
@@ -130,7 +138,7 @@ function previewPage(file) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${name} &mdash; content delivery</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
 ${HEAD}
 </head>
 <body>
@@ -160,7 +168,7 @@ ${siteHeader("")}
     </div>
   </div>
 </div>
-<p class="pv-foot">This link deletes itself on ${relativeTime(file.expiresAt)}. <a href="/">Send a file of your own</a>.</p>
+<p class="pv-foot">${previewTerm(file.expiresAt)} <a href="/">Send a file of your own</a>.</p>
 </main>
 ${siteFooter()}
 <script>
@@ -199,6 +207,7 @@ ${siteFooter()}
 })();
 </script>
 <script>${CLIENT_MASCOT}</script>
+<script>${CLIENT_CHROME}</script>
 </body>
 </html>`
   );

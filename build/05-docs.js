@@ -259,7 +259,7 @@ function docsPage() {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>api documentation &mdash; content delivery</title>
 <meta name="description" content="REST API reference for Content Delivery: uploads, expiration, listing, downloads, stats, and deletion.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
 ${HEAD}
 </head>
 <body>
@@ -268,7 +268,6 @@ ${siteHeader("docs")}
 <main id="main">
 <div class="doc">
   <div class="doc-h">
-    <span class="eyebrow">reference</span>
     <h1>API documentation</h1>
     <p>An authenticated REST API over your Cloudflare R2 bucket, plus one open endpoint for public sharing. Streaming upload and download, per-file expiration, search, sorting and bulk deletion.</p>
     <div class="note">
@@ -277,25 +276,30 @@ ${siteHeader("docs")}
     </div>
   </div>
 
-  <div class="grp">public &mdash; no key</div>
+  <nav class="doc-toc" aria-label="On this page">
+    <a href="#public">public</a><a href="#status">status</a><a href="#uploads">uploads</a><a href="#files">files</a><a href="#lifetimes">lifetimes</a>
+  </nav>
+
+  <h2 class="grp" id="public">public &mdash; no key</h2>
   ${publicSection}
 
-  <div class="grp">status</div>
+  <h2 class="grp" id="status">status</h2>
   ${statusSection}
 
-  <div class="grp">uploads</div>
+  <h2 class="grp" id="uploads">uploads</h2>
   ${uploadSection}
 
-  <div class="grp">files</div>
+  <h2 class="grp" id="files">files</h2>
   ${fileSection}
 
-  <div class="grp" id="lifetimes">lifetime values</div>
+  <h2 class="grp" id="lifetimes">lifetime values</h2>
   <p style="margin-top:16px;font-size:15.5px;color:var(--text);max-width:62ch">Accepted by the private API at upload. Public uploads ignore this and always get seven days.</p>
   ${table}
 </div>
 </main>
 ${siteFooter()}
 <script>${CLIENT_MASCOT}</script>
+<script>${CLIENT_CHROME}</script>
 </body>
 </html>`
   );

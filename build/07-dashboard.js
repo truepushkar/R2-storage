@@ -8,7 +8,7 @@ function dashboardShell() {
     '<header class="bar"><a class="brand" href="/">' + BRAND_MARK + "content delivery</a>" +
     '<nav aria-label="main">' +
     '<a href="/docs">docs</a><a href="/">public drop</a>' +
-    '<span class="dashbar-actions">' +
+    THEME_TOGGLE + '<span class="dashbar-actions">' +
     '<button id="refresh" class="btn sm ghost" type="button" style="margin-left:8px">refresh</button>' +
     '<button id="logout" class="btn sm dng" type="button">log out</button>' +
     "</span></nav>" +
@@ -48,7 +48,7 @@ function dashboardPage() {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>dashboard &mdash; content delivery</title>
 <meta name="description" content="Manage files in your Content Delivery bucket.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
 ${HEAD}
 </head>
 <body>
@@ -58,10 +58,10 @@ ${dashboardShell()}
 <div class="dash">
 
   <div class="stats">
-    <div class="stat"><div class="k">files</div><div class="v" id="stat-files">&mdash;</div></div>
-    <div class="stat"><div class="k">storage used</div><div class="v" id="stat-storage">&mdash;</div></div>
-    <div class="stat"><div class="k">public</div><div class="v" id="stat-public">&mdash;</div></div>
-    <div class="stat am"><div class="k">expired</div><div class="v" id="stat-expired">&mdash;</div></div>
+    <div class="stat"><div class="k">files</div><div id="stat-files" class="v loading"><span class="vh">loading</span></div></div>
+    <div class="stat"><div class="k">storage used</div><div id="stat-storage" class="v loading"><span class="vh">loading</span></div></div>
+    <div class="stat"><div class="k">public</div><div id="stat-public" class="v loading"><span class="vh">loading</span></div></div>
+    <div class="stat am"><div class="k">expired</div><div id="stat-expired" class="v loading"><span class="vh">loading</span></div></div>
   </div>
 
   <section class="up" aria-label="Upload">
@@ -142,6 +142,7 @@ ${dashboardShell()}
   </div>
 </div>
 <script>${CLIENT_DASH}</script>
+<script>${CLIENT_CHROME}</script>
 </body>
 </html>`
   );

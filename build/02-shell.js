@@ -22,7 +22,20 @@ const FONTS =
 
 const JK_STYLE = "__CSS__";
 
-const HEAD = FONTS + FAVICON + "<style>" + JK_STYLE + "</style>";
+/* Flags motion before first paint so entrance states never flash. */
+const MOTION_FLAG =
+  "<script>(function(){var d=document.documentElement;" +
+  "try{var t=localStorage.getItem('cd.theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t)}catch(e){}" +
+  "try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches)d.classList.add('motion')}catch(e){}})()</script>";
+
+/* Light/dark switch. Both glyphs ship; CSS shows the one for the theme you would switch to. */
+const THEME_TOGGLE =
+  '<button class="theme-t" type="button" data-theme-toggle aria-label="Switch colour theme">' +
+  '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>' +
+  '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>' +
+  "</button>";
+
+const HEAD = FONTS + FAVICON + MOTION_FLAG + "<style>" + JK_STYLE + "</style>";
 
 /* ---------- brand mark ---------- */
 const BRAND_MARK =
@@ -122,54 +135,150 @@ function sprite(species, label, size, extra) {
 /* ---------- pixel scenery ---------- */
 /* Coarse stepped landscapes drawn as rects so they stay sharp at any width. */
 function sceneSky() {
-  const sky = "#29a9f2";
-  const hi = "#5ec2f7";
-  const lo = "#1f93d8";
-  const lime = "#8ed24a";
-  const limeDark = "#68b42f";
-  const grass = "#5aa32c";
-
+  // Every fill carries a class so the night palette can recolour it in CSS.
   return (
     '<svg class="sky" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true" shape-rendering="crispEdges">' +
-    '<rect width="1200" height="700" fill="' + sky + '"/>' +
-    '<rect y="0" width="1200" height="300" fill="' + hi + '"/>' +
-    '<rect y="0" width="1200" height="170" fill="#79d0f9"/>' +
-    '<rect x="0" y="586" width="1200" height="114" fill="' + lime + '"/>' +
-    '<rect x="0" y="586" width="1200" height="12" fill="#a9de6d"/>' +
-    '<rect x="0" y="636" width="1200" height="64" fill="' + grass + '"/>' +
-    '<rect x="150" y="614" width="320" height="22" fill="' + limeDark + '"/>' +
-    '<rect x="700" y="622" width="380" height="18" fill="' + limeDark + '"/>' +
-    '<rect x="40" y="660" width="140" height="14" fill="#4a8f22"/>' +
-    '<rect x="900" y="664" width="200" height="12" fill="#4a8f22"/>' +
-    '<rect y="696" width="1200" height="4" fill="' + lo + '"/>' +
+    '<rect class="k-s0" width="1200" height="700" fill="#29a9f2"/>' +
+    '<rect class="k-s1" y="0" width="1200" height="300" fill="#5ec2f7"/>' +
+    '<rect class="k-s2" y="0" width="1200" height="170" fill="#79d0f9"/>' +
+    '<rect class="k-g0" x="0" y="586" width="1200" height="114" fill="#8ed24a"/>' +
+    '<rect class="k-g1" x="0" y="586" width="1200" height="12" fill="#a9de6d"/>' +
+    '<rect class="k-g2" x="0" y="636" width="1200" height="64" fill="#5aa32c"/>' +
+    '<rect class="k-g3" x="150" y="614" width="320" height="22" fill="#68b42f"/>' +
+    '<rect class="k-g3" x="700" y="622" width="380" height="18" fill="#68b42f"/>' +
+    '<rect class="k-g4" x="40" y="660" width="140" height="14" fill="#4a8f22"/>' +
+    '<rect class="k-g4" x="900" y="664" width="200" height="12" fill="#4a8f22"/>' +
+    '<rect class="k-s3" y="696" width="1200" height="4" fill="#1f93d8"/>' +
+    "</svg>" +
+    '<svg class="cloud-layer" data-loop viewBox="0 0 1200 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true" shape-rendering="crispEdges">' +
+    '<g class="stars">' + pixelStars(1200, 110, 26, 7) + "</g>" +
+    '<g class="clouds far k-cf" fill="#a8e0fc">' + skyClouds(-300, 0.6, 4) + skyClouds(-1500, 0.6, 4) + "</g>" +
+    '<g class="clouds k-cn" fill="#ffffff">' + skyClouds(0) + skyClouds(-1200) + "</g>" +
     "</svg>"
   );
 }
 
-function sceneCoast() {
-  const cream = "#fdf4e0";
-  const creamShade = "#e6d8b8";
+/* Deterministic star field: small squares that only show in the night palette. */
+function pixelStars(w, h, count, seed) {
+  let x = seed * 9301 + 49297;
+  const rand = () => {
+    x = (x * 9301 + 49297) % 233280;
+    return x / 233280;
+  };
+  let out = "";
+  for (let i = 0; i < count; i++) {
+    const size = rand() > 0.8 ? 4 : 2;
+    out +=
+      '<rect x="' + Math.round(rand() * (w - 4)) + '" y="' + Math.round(rand() * (h - 4)) +
+      '" width="' + size + '" height="' + size + '" style="--d:' + (rand() * 4).toFixed(2) + 's"/>';
+  }
+  return out;
+}
+
+/* Blocky clouds for the sky scene; drawn on whole units so they stay crisp. */
+function skyClouds(dx, scale, dy) {
+  const k = scale || 1;
+  const oy = dy || 0;
+  const shapes = [
+    [90, 18, [[16, 0, 40, 10], [6, 10, 64, 12], [0, 22, 84, 12]]],
+    [520, 8, [[10, 0, 30, 8], [0, 8, 56, 10]]],
+    [700, 22, [[20, 0, 44, 12], [8, 12, 76, 12], [0, 24, 100, 12]]],
+  ];
+  let out = "";
+  for (const [x, y, rects] of shapes) {
+    for (const r of rects) {
+      out +=
+        '<rect x="' + Math.round(x * k + dx + r[0] * k) + '" y="' + Math.round(y * k + oy + r[1] * k) +
+        '" width="' + Math.round(r[2] * k) + '" height="' + Math.round(r[3] * k) + '"/>';
+    }
+  }
+  return out;
+}
+
+/* Closing scene: a pixel harbour. Crest rows move at different speeds for depth,
+   glints blink on the water, two boats ride the swell, and birds cross the sky.
+   Each loop row is drawn twice, 1200 units apart, so a 1200-unit drift is seamless. */
+function crestRow(y, h, len, gap, seed, cls) {
+  let x = seed * 7919;
+  const rand = () => {
+    x = (x * 9301 + 49297) % 233280;
+    return x / 233280;
+  };
+  let cells = "";
+  let cursor = Math.round(rand() * gap);
+  while (cursor < 1200) {
+    const l = Math.round(len * (0.6 + rand() * 0.8));
+    const w = Math.min(l, 1200 - cursor);
+    cells += '<rect x="' + cursor + '" y="' + y + '" width="' + w + '" height="' + h + '"/>';
+    cells += '<rect x="' + (cursor - 1200) + '" y="' + y + '" width="' + w + '" height="' + h + '"/>';
+    cursor += l + Math.round(gap * (0.6 + rand() * 0.9));
+  }
+  return '<g class="crest ' + cls + '">' + cells + "</g>";
+}
+
+function pixelDisc(cx, cy, r, cell) {
+  let out = "";
+  for (let y = -r; y < r; y += cell) {
+    const mid = y + cell / 2;
+    const half = Math.floor(Math.sqrt(r * r - mid * mid) / cell) * cell;
+    if (half > 0) out += '<rect x="' + (cx - half) + '" y="' + (cy + y) + '" width="' + half * 2 + '" height="' + cell + '"/>';
+  }
+  return out;
+}
+
+function boat(x, y, k, cls) {
+  const r = (dx, dy, w, h, c) =>
+    '<rect class="' + c + '" x="' + (x + dx * k) + '" y="' + (y + dy * k) + '" width="' + w * k + '" height="' + h * k + '"/>';
   return (
-    '<svg class="coast" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" shape-rendering="crispEdges">' +
-    '<rect width="1200" height="560" fill="#5ec2f7"/>' +
-    '<rect y="0" width="1200" height="200" fill="#7fd0f9"/>' +
-    '<rect y="0" width="1200" height="110" fill="#9ddcfb"/>' +
-    '<rect y="250" width="1200" height="130" fill="#2ea0e2"/>' +
-    '<rect y="380" width="1200" height="120" fill="#1a8fd1"/>' +
-    '<rect y="500" width="1200" height="60" fill="#1279b4"/>' +
-    '<rect x="60" y="440" width="220" height="10" fill="#59c3f0"/>' +
-    '<rect x="420" y="470" width="300" height="10" fill="#59c3f0"/>' +
-    '<rect x="860" y="430" width="260" height="10" fill="#59c3f0"/>' +
-    '<rect x="200" y="520" width="180" height="8" fill="#4fb8e8"/>' +
-    '<rect x="700" y="538" width="240" height="8" fill="#4fb8e8"/>' +
-    '<rect x="160" y="330" width="10" height="52" fill="' + cream + '"/>' +
-    '<rect x="170" y="292" width="6" height="40" fill="' + cream + '"/>' +
-    '<rect x="176" y="330" width="64" height="52" fill="' + cream + '"/>' +
-    '<rect x="176" y="382" width="80" height="12" fill="' + creamShade + '"/>' +
-    '<rect x="980" y="350" width="8" height="44" fill="' + cream + '"/>' +
-    '<rect x="988" y="318" width="5" height="34" fill="' + cream + '"/>' +
-    '<rect x="993" y="350" width="52" height="44" fill="' + cream + '"/>' +
-    '<rect x="993" y="390" width="64" height="10" fill="' + creamShade + '"/>' +
+    '<g class="boat ' + cls + '">' +
+    r(10, 0, 3, 40, "k-mast") +
+    r(13, 4, 4, 30, "k-sail") + r(17, 10, 6, 24, "k-sail") + r(23, 18, 6, 16, "k-sail") +
+    r(4, 6, 6, 28, "k-sail2") + r(0, 18, 4, 16, "k-sail2") +
+    r(-4, 40, 40, 6, "k-hull") + r(0, 46, 32, 5, "k-hull2") +
+    r(-6, 52, 44, 3, "k-wake") +
+    "</g>"
+  );
+}
+
+function bird(x, y) {
+  return (
+    '<g transform="translate(' + x + " " + y + ')"><g class="bird">' +
+    '<rect x="0" y="4" width="4" height="4"/><rect x="4" y="0" width="4" height="4"/>' +
+    '<rect x="8" y="4" width="4" height="4"/><rect x="12" y="0" width="4" height="4"/>' +
+    '<rect x="16" y="4" width="4" height="4"/></g></g>'
+  );
+}
+
+function sceneCoast() {
+  let glints = "";
+  const spots = [[140, 330], [330, 410], [520, 300], [610, 470], [760, 350], [880, 440], [1010, 310], [1100, 500], [240, 520], [690, 540]];
+  spots.forEach(([gx, gy], i) => {
+    glints += '<rect x="' + gx + '" y="' + gy + '" width="6" height="4" style="--d:' + (i * 0.47).toFixed(2) + 's"/>';
+  });
+  return (
+    '<svg class="coast" data-loop viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" shape-rendering="crispEdges">' +
+    '<rect class="k-c0" width="1200" height="560" fill="#5ec2f7"/>' +
+    '<rect class="k-c1" width="1200" height="200" fill="#7fd0f9"/>' +
+    '<rect class="k-c2" width="1200" height="110" fill="#9ddcfb"/>' +
+    '<g class="stars">' + pixelStars(1200, 220, 46, 3) + "</g>" +
+    '<g class="k-halo" fill="#fff6cf">' + pixelDisc(930, 128, 64, 8) + "</g>" +
+    '<g class="k-sun" fill="#fff1a8">' + pixelDisc(930, 128, 40, 8) + "</g>" +
+    '<g class="k-moon-cut" fill="#16294a">' + pixelDisc(948, 116, 32, 8) + "</g>" +
+    '<g class="clouds k-cn" fill="#ffffff" opacity=".9">' + skyClouds(0, 1, 40) + skyClouds(-1200, 1, 40) + "</g>" +
+    '<g class="birds k-bird" fill="#2a6d9c">' + bird(0, 70) + bird(46, 92) + bird(-38, 104) + "</g>" +
+    '<rect class="k-w0" y="250" width="1200" height="130" fill="#2ea0e2"/>' +
+    '<rect class="k-hz" y="250" width="1200" height="4" fill="#8fd6f8"/>' +
+    '<rect class="k-w1" y="380" width="1200" height="120" fill="#1a8fd1"/>' +
+    '<rect class="k-w2" y="500" width="1200" height="60" fill="#1279b4"/>' +
+    crestRow(276, 3, 26, 70, 1, "r1") +
+    crestRow(318, 4, 44, 90, 2, "r2") +
+    boat(984, 300, 1.1, "far") +
+    crestRow(364, 5, 70, 120, 3, "r3") +
+    crestRow(412, 6, 110, 150, 4, "r4") +
+    boat(150, 300, 1.7, "near") +
+    crestRow(458, 8, 160, 190, 5, "r5") +
+    crestRow(520, 8, 220, 220, 6, "r6") +
+    '<g class="glints">' + glints + "</g>" +
     "</svg>"
   );
 }
@@ -217,7 +326,7 @@ function maskedTerm() {
         if (!on && runStart >= 0) {
           cells +=
             '<rect x="' + (cursor + runStart * cell) + '" y="' + (y0 + ry * cell) +
-            '" width="' + (rx - runStart) * cell + '" height="' + cell + '"/>';
+            '" width="' + (rx - runStart) * cell + '" height="' + cell + '" style="--r:' + ry + '"/>';
           runStart = -1;
         }
       }
@@ -226,7 +335,7 @@ function maskedTerm() {
   }
 
   return (
-    '<svg class="mask-word" viewBox="0 0 860 330" role="img" aria-label="Seven days, fixed">' +
+    '<svg class="mask-word" data-reveal viewBox="0 0 860 330" role="img" aria-label="Seven days, fixed">' +
     '<defs><mask id="termMask" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="330">' +
     '<rect width="860" height="330" fill="#000"/><g fill="#fff">' + cells + "</g></mask></defs>" +
     '<g mask="url(#termMask)" shape-rendering="crispEdges">' +
@@ -282,7 +391,7 @@ function siteHeader(active) {
   return (
     '<header class="bar"><a class="brand" href="/">' + BRAND_MARK + "content delivery</a>" +
     '<nav aria-label="main">' + links +
-    '<a class="cta" href="/dashboard">dashboard</a></nav>' +
+    THEME_TOGGLE + '<a class="cta" href="/dashboard">dashboard</a></nav>' +
     '<details class="menu"><summary><span class="vh">menu</span><span class="br" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span></span></summary>' +
     '<nav aria-label="every page">' +
     '<a href="/#drop">drop</a><a href="/#expiry">term</a><a href="/#api">api</a>' +

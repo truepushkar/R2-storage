@@ -90,11 +90,11 @@
     var rows = "";
     for (var i = 0; i < 5; i++) {
       rows += '<tr><td class="cb"></td>' +
-        '<td><div style="height:13px;width:180px;border-radius:5px;background:var(--wash)"></div></td>' +
-        '<td><div style="height:13px;width:52px;border-radius:5px;background:var(--wash)"></div></td>' +
-        '<td><div style="height:13px;width:110px;border-radius:5px;background:var(--wash)"></div></td>' +
-        '<td><div style="height:13px;width:56px;border-radius:5px;background:var(--wash)"></div></td>' +
-        '<td><div style="height:13px;width:200px;border-radius:5px;background:var(--wash)"></div></td></tr>';
+        '<td><div class="sk" style="width:180px"></div></td>' +
+        '<td><div class="sk" style="width:52px"></div></td>' +
+        '<td><div class="sk" style="width:110px"></div></td>' +
+        '<td><div class="sk" style="width:56px"></div></td>' +
+        '<td><div class="sk" style="width:200px"></div></td></tr>';
     }
     return rows;
   }
@@ -149,8 +149,12 @@
 
     body.innerHTML = "";
 
-    files.forEach(function (file) {
+    files.forEach(function (file, index) {
       var tr = document.createElement("tr");
+      if (index < 14) {
+        tr.className = "rin";
+        tr.style.setProperty("--i", index);
+      }
 
       var expiry;
       if (!file.expires_at) {
@@ -186,17 +190,52 @@
     updateBulk();
   }
 
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function setStat(node, text) {
+    if (!node) return;
+    node.classList.remove("loading");
+    node.textContent = text;
+    node.classList.remove("land");
+    void node.offsetWidth;
+    node.classList.add("land");
+  }
+
+  // Counts from the value on screen to the new one; numbers settle in under half a second.
+  function countTo(node, value) {
+    if (!node) return;
+    var from = parseInt(node.textContent, 10);
+    if (!isFinite(from)) from = 0;
+    if (calm || from === value) return setStat(node, String(value));
+    setStat(node, String(from));
+    var start = performance.now();
+    var span = 520;
+    (function step(now) {
+      var t = Math.min(1, (now - start) / span);
+      var eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = String(Math.round(from + (value - from) * eased));
+      if (t < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
+  function statsUnknown() {
+    ["stat-files", "stat-storage", "stat-public", "stat-expired"].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node && node.classList.contains("loading")) setStat(node, "—");
+    });
+  }
+
   function loadStats() {
     return api("/api/stats")
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (data) {
-        if (!data) return;
-        document.getElementById("stat-files").textContent = data.files;
-        document.getElementById("stat-storage").textContent = data.formatted_bytes;
-        document.getElementById("stat-public").textContent = data.public_files || 0;
-        document.getElementById("stat-expired").textContent = data.expired;
+        if (!data) return statsUnknown();
+        countTo(document.getElementById("stat-files"), Number(data.files) || 0);
+        setStat(document.getElementById("stat-storage"), data.formatted_bytes);
+        countTo(document.getElementById("stat-public"), Number(data.public_files) || 0);
+        countTo(document.getElementById("stat-expired"), Number(data.expired) || 0);
       })
-      .catch(function () {});
+      .catch(statsUnknown);
   }
 
   /* ---------- upload ---------- */
